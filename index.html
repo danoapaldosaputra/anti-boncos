@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>financial planners 4</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anti Boncos - Ultimate Integration</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --p-green: #6bab7d; --soft-red: #ff7675; --bg-color: #f0f7f0; --warning-yellow: #f39c12; }
+        * { box-sizing: border-box; transition: 0.3s ease; }
+        body { margin: 0; padding: 15px; font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-color); color: #444; min-height: 100vh; }
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        #inpDate { border: 1px solid #ddd; border-radius: 8px; font-size: 0.8rem; padding: 5px; outline: none; background: white; }
+        .dashboard { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: start; }
+        .col { display: flex; flex-direction: column; gap: 15px; }
+        .card { background: white; border-radius: 15px; padding: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .title-sec { font-size: 0.6rem; font-weight: 800; color: var(--p-green); text-transform: uppercase; margin-bottom: 10px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        input, textarea { width: 100%; border: none; background: #f1f5f1; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.85rem; outline: none; }
+        .grid-cat { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+        .btn-cat { border: 1px solid #eee; padding: 10px 8px; border-radius: 10px; font-size: 0.7rem; font-weight: 700; cursor: pointer; background: white; }
+        .card-saldo { background: var(--p-green); color: white; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px 10px; position: relative; }
+        .wheel-container { position: relative; width: 120px; height: 120px; margin: 10px 0; }
+        #statusFace { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 70px; height: 70px; background: rgba(255,255,255,0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; z-index: 2; border: 2px solid rgba(255,255,255,0.4); }
+        #legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; font-size: 0.6rem; font-weight: 700; }
+        .leg-item { display: flex; align-items: center; gap: 3px; background: rgba(0,0,0,0.1); padding: 2px 8px; border-radius: 10px; }
+        .item-row { display: flex; justify-content: space-between; align-items: center; background: #f9fbf9; padding: 8px; border-radius: 10px; margin-bottom: 6px; border: 1px solid #eee; }
+        .item-row input.val-inp { width: 90px; background: white; border: 1px solid #ddd; padding: 6px; text-align: right; font-size: 0.75rem; border-radius: 8px; }
+        .item-row input.name-inp { background: transparent; border: none; font-weight: 800; width: 80px; padding: 0; color: #444; }
+        .btn-main { width: 100%; padding: 12px; background: #2d5a27; color: white; border: none; border-radius: 12px; font-weight: 800; cursor: pointer; margin-top: 10px; }
+        .wish-box-in-saldo { background: rgba(255,255,255,0.15); width: 100%; padding: 10px; border-radius: 10px; margin-top: 15px; border: 1px dashed rgba(255,255,255,0.3); }
+        #recapModal { display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 400px; background: white; z-index: 100; border-radius: 20px; padding: 20px; box-shadow: 0 0 50px rgba(0,0,0,0.3); }
+        .overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 99; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Anti <b>Boncos</b></h1>
+    <input type="date" id="inpDate" onchange="loadByDate()">
+</header>
+
+<div class="dashboard">
+    <div class="col">
+        <div class="card">
+            <div class="title-sec">💵 Pemasukan & Target</div>
+            <input type="text" id="gajiDisp" placeholder="Input saldo..." oninput="fm(this); hitung()">
+            <input type="hidden" id="gajiReal" value="0">
+            <div style="display: flex; gap: 5px; margin-top: 8px;">
+                <input type="text" id="wTDisp" placeholder="Target Wishlist" oninput="fm(this); hitung()">
+                <input type="hidden" id="wTReal" value="0">
+                <input type="text" id="wADisp" placeholder="Tabungan Ada" oninput="fm(this); hitung()">
+                <input type="hidden" id="wAReal" value="0">
+            </div>
+            <div class="grid-cat">
+                <button class="btn-cat" onclick="add('🍴 Makan', '#ffce56')">🍴 Makan</button>
+                <button class="btn-cat" onclick="add('🍿 Jajan', '#ff6384')">🍿 Jajan</button>
+                <button class="btn-cat" onclick="add('🚗 Trans', '#36a2eb')">🚗 Trans</button>
+                <button class="btn-cat" onclick="add('✨ Lain', '#4bc0c0')">✨ Lainnya</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="title-sec">📑 Daftar Belanja</div>
+            <div id="list"></div>
+            <textarea id="notes" placeholder="Catatan hari ini..." oninput="hitung()" style="height: 50px; margin-top:10px"></textarea>
+            <button class="btn-main" onclick="saveToStorage()">Simpan & Kunci Data</button>
+            <button class="btn-main" style="background:#54a0ff; margin-top:5px;" onclick="showMonthlyRecap()">Liat Rekap Bulanan</button>
+        </div>
+    </div>
+
+    <div class="col">
+        <div class="card card-saldo" id="cardSaldo">
+            <div style="font-size: 0.75rem; font-weight: 800;">STATUS SALDO HARI INI</div>
+            <div class="wheel-container">
+                <div id="statusFace">😊</div>
+                <canvas id="wheelChart"></canvas>
+            </div>
+            <div id="legend"></div>
+            <div id="txtSisa" style="font-size: 1.6rem; font-weight: 800; margin-top:10px">Rp 0</div>
+            <div id="txtUsage" style="font-size: 0.7rem; font-weight: 700; margin-top: 5px; opacity: 0.9;">Terpakai: 0%</div>
+            
+            <div class="wish-box-in-saldo">
+                <div style="font-size: 0.6rem; font-weight: 800; margin-bottom: 5px; opacity: 0.8;">PROGRES WISHLIST</div>
+                <div id="wNotif" style="font-size: 1.1rem; font-weight: 800;">0%</div>
+                <div id="txtSisaBersih" style="font-size: 0.65rem; font-weight: 700; margin-top: 5px; color: #fff; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 5px;">
+                    Sisa Bersih: Rp 0
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="title-sec">📊 Grafik Balok (Dinamis)</div>
+            <div style="height:120px"><canvas id="barChart"></canvas></div>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="overlay" onclick="closeRecap()"></div>
+<div id="recapModal">
+    <div class="title-sec">📅 Rekap Pengeluaran Bulan Ini</div>
+    <div style="height: 200px;"><canvas id="monthlyWheel"></canvas></div>
+    <div id="monthlyTotal" style="font-weight: 800; text-align: center; margin-top: 15px;">Total: Rp 0</div>
+    <button class="btn-main" onclick="closeRecap()">Tutup</button>
+</div>
+
+<script>
+    let wheel, bar, mWheel;
+    const dateInput = document.getElementById('inpDate');
+    dateInput.value = new Date().toISOString().split('T')[0];
+
+    function fm(el) {
+        let val = el.value.replace(/\D/g, "");
+        let realId = el.id.replace('Disp', 'Real');
+        let hidden = document.getElementById(realId);
+        if(hidden) hidden.value = val || 0;
+        if (val === "") { el.value = ""; return; }
+        el.value = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(val);
+    }
+
+    function add(name, color, val = "") {
+        const list = document.getElementById('list');
+        const div = document.createElement('div');
+        div.className = 'item-row';
+        div.innerHTML = `
+            <input type="text" class="name-inp" value="${name}" ${name.includes('Lain') ? '' : 'readonly'} oninput="hitung()">
+            <input type="text" class="val-inp" placeholder="Rp 0" value="${val}" data-color="${color}" oninput="fm(this); hitung()">
+            <input type="hidden" class="item-real" value="${val.replace(/\D/g, '') || 0}">
+            <span onclick="this.parentElement.remove(); hitung()" style="color:red; cursor:pointer; font-weight:bold; margin-left:5px">✕</span>
+        `;
+        list.prepend(div);
+        hitung();
+    }
+
+    function hitung() {
+        const gaji = parseFloat(document.getElementById('gajiReal').value) || 0;
+        const targetWish = parseFloat(document.getElementById('wTReal').value) || 0;
+        const tabunganAda = parseFloat(document.getElementById('wAReal').value) || 0;
+        
+        let total = 0; let cats = {};
+        document.querySelectorAll('.item-row').forEach(row => {
+            const name = row.querySelector('.name-inp').value;
+            const color = row.querySelector('.val-inp').getAttribute('data-color');
+            const vReal = row.querySelector('.val-inp').value.replace(/\D/g, "") || 0;
+            const val = parseFloat(vReal);
+            row.querySelector('.item-real').value = val;
+            total += val;
+            if(val > 0) cats[name] = { val: (cats[name]?.val || 0) + val, color: color };
+        });
+
+        const sisaHariIni = gaji - total;
+        const sisaBersih = sisaHariIni - (targetWish - tabunganAda > 0 ? (targetWish - tabunganAda) : 0);
+        const usage = gaji > 0 ? Math.round((total/gaji)*100) : 0;
+        const prog = targetWish > 0 ? Math.round(Math.min((tabunganAda/targetWish)*100, 100)) : 0;
+
+        document.getElementById('txtSisa').innerText = "Rp " + sisaHariIni.toLocaleString('id-ID');
+        document.getElementById('txtUsage').innerText = "Terpakai: " + usage + "%";
+        document.getElementById('wNotif').innerText = prog + "%";
+        document.getElementById('txtSisaBersih').innerText = "Sisa Bersih: Rp " + sisaBersih.toLocaleString('id-ID');
+        
+        const card = document.getElementById('cardSaldo');
+        const body = document.body;
+        let cCol = "#6bab7d";
+        if (usage <= 50) { document.getElementById('statusFace').innerText = "😊"; card.style.background = "#6bab7d"; body.style.background = "#f0f7f0"; cCol = "#6bab7d"; }
+        else if (usage <= 80) { document.getElementById('statusFace').innerText = "😐"; card.style.background = "#f39c12"; body.style.background = "#fdf9e7"; cCol = "#f39c12"; }
+        else { document.getElementById('statusFace').innerText = "😭"; card.style.background = "#ff7675"; body.style.background = "#fff0f0"; cCol = "#ff7675"; }
+        
+        updWheel(cats);
+        updBar(total, cCol);
+        updLegend(cats);
+    }
+
+    function updWheel(data) {
+        const ctx = document.getElementById('wheelChart').getContext('2d');
+        if(wheel) wheel.destroy();
+        let labels = Object.keys(data), vals = Object.values(data).map(o => o.val), cols = Object.values(data).map(o => o.color);
+        if(labels.length === 0) { labels = ['Kosong']; vals = [1]; cols = ['rgba(255,255,255,0.2)']; }
+        wheel = new Chart(ctx, { type: 'doughnut', data: { labels: labels, datasets: [{ data: vals, backgroundColor: cols, borderWidth: 0 }] }, options: { cutout: '78%', plugins: { legend: { display: false } }, maintainAspectRatio: false } });
+    }
+
+    function updBar(val, cCol) {
+        const ctx = document.getElementById('barChart').getContext('2d');
+        if(bar) bar.destroy();
+        bar = new Chart(ctx, { type: 'bar', data: { labels: ['H-2', 'H-1', 'Hari Ini'], datasets: [{ data: [150000, 300000, val], backgroundColor: ['#ddd', '#ccc', cCol], borderRadius: 6 }] }, options: { maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { display: false }, x: { grid: { display: false } } } } });
+    }
+
+    function updLegend(data) {
+        const leg = document.getElementById('legend');
+        leg.innerHTML = "";
+        Object.keys(data).forEach(k => {
+            const i = document.createElement('div');
+            i.className = 'leg-item';
+            i.innerHTML = `<span style="color:${data[k].color}">●</span> ${k}`;
+            leg.appendChild(i);
+        });
+    }
+
+    function showMonthlyRecap() {
+        const currentMonth = dateInput.value.substring(0, 7);
+        let monthlyCats = {}; let totalMonthly = 0;
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key.startsWith('boncos_' + currentMonth)) {
+                const dayData = JSON.parse(localStorage.getItem(key));
+                dayData.items.forEach(item => {
+                    const val = parseFloat(item.val.replace(/\D/g, '')) || 0;
+                    totalMonthly += val;
+                    if(val > 0) monthlyCats[item.name] = { val: (monthlyCats[item.name]?.val || 0) + val, color: item.color };
+                });
+            }
+        }
+        document.getElementById('recapModal').style.display = 'block';
+        document.getElementById('overlay').style.display = 'block';
+        document.getElementById('monthlyTotal').innerText = "Total Bulan Ini: Rp " + totalMonthly.toLocaleString('id-ID');
+        const ctxM = document.getElementById('monthlyWheel').getContext('2d');
+        if(mWheel) mWheel.destroy();
+        mWheel = new Chart(ctxM, { type: 'pie', data: { labels: Object.keys(monthlyCats), datasets: [{ data: Object.values(monthlyCats).map(o => o.val), backgroundColor: Object.values(monthlyCats).map(o => o.color) }] }, options: { maintainAspectRatio: false } });
+    }
+
+    function closeRecap() { document.getElementById('recapModal').style.display = 'none'; document.getElementById('overlay').style.display = 'none'; }
+    function saveToStorage() {
+        const items = [];
+        document.querySelectorAll('.item-row').forEach(row => {
+            items.push({ name: row.querySelector('.name-inp').value, val: row.querySelector('.val-inp').value, color: row.querySelector('.val-inp').getAttribute('data-color') });
+        });
+        const data = { gaji: document.getElementById('gajiDisp').value, notes: document.getElementById('notes').value, items: items, wish: { t: document.getElementById('wTDisp').value, a: document.getElementById('wADisp').value } };
+        localStorage.setItem('boncos_' + dateInput.value, JSON.stringify(data));
+        alert('Data tersimpan!');
+    }
+
+    function loadByDate() {
+        const saved = localStorage.getItem('boncos_' + dateInput.value);
+        document.getElementById('list').innerHTML = "";
+        if (saved) {
+            const data = JSON.parse(saved);
+            document.getElementById('gajiDisp').value = data.gaji; fm(document.getElementById('gajiDisp'));
+            document.getElementById('notes').value = data.notes;
+            document.getElementById('wTDisp').value = data.wish.t; fm(document.getElementById('wTDisp'));
+            document.getElementById('wADisp').value = data.wish.a; fm(document.getElementById('wADisp'));
+            data.items.forEach(i => add(i.name, i.color, i.val));
+        } else {
+            document.getElementById('gajiDisp').value = ""; document.getElementById('gajiReal').value = 0;
+            document.getElementById('wTDisp').value = ""; document.getElementById('wTReal').value = 0;
+            document.getElementById('wADisp').value = ""; document.getElementById('wAReal').value = 0;
+            document.getElementById('notes').value = "";
+        }
+        hitung();
+    }
+    window.onload = loadByDate;
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
